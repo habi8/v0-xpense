@@ -146,9 +146,9 @@ export default function YearlyReports({ transactions }) {
           <CardTitle className="text-primary">Select Year</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="ml-auto w-full max-w-xs">
+          <div className="w-full max-w-xs">
             <Select value={selectedYear} onValueChange={setSelectedYear}>
-              <SelectTrigger className="h-11 bg-background border-border text-foreground">
+              <SelectTrigger className="h-11 w-full bg-background border-border text-foreground">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent className="bg-popover text-popover-foreground border-border">
