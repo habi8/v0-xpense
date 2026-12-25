@@ -100,7 +100,7 @@ export default function DashboardClient({ user, initialTransactions }) {
       >
         <div className="app-container flex items-center justify-between">
           <div>
-            <h1 className="app-logo text-[1.9rem] font-extrabold leading-none tracking-[-0.06em] text-primary sm:text-3xl">XPENSE</h1>
+            <h1 className="app-logo text-[1.75rem] font-extrabold leading-none tracking-[-0.06em] text-primary sm:text-[1.65rem]">XPENSE</h1>
             <p className="mt-1 text-xs text-muted-foreground sm:text-sm">{user.email}</p>
           </div>
           <div className="flex items-center gap-2">
@@ -119,7 +119,7 @@ export default function DashboardClient({ user, initialTransactions }) {
 
       {/* Fixed Tabs - positioned below header */}
       <div
-        className={`fixed top-17 md:top-19 left-0 right-0 z-40 bg-background ${loggingOut ? "opacity-0" : "opacity-100"} transition-opacity duration-300`}
+        className={`fixed top-18 md:top-20 left-0 right-0 z-40 bg-background ${loggingOut ? "opacity-0" : "opacity-100"} transition-opacity duration-300`}
       >
         <div className="app-container py-2">
             <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full transition-all duration-300">
@@ -159,7 +159,7 @@ export default function DashboardClient({ user, initialTransactions }) {
 
       {/* Main Content - starts below both header and tabs */}
       <div
-        className={`min-h-0 flex-1 overflow-y-auto pt-33 md:pt-36 ${loggingOut ? "opacity-0" : "opacity-100"} transition-opacity duration-300`}
+        className={`min-h-0 flex-1 overflow-y-auto pt-33 md:pt-35 ${loggingOut ? "opacity-0" : "opacity-100"} transition-opacity duration-300`}
         data-scroll-container
       >
         <div className="app-container space-y-6 pb-4 md:pb-8">
