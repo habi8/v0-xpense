@@ -142,12 +142,11 @@ export default function YearlyReports({ transactions }) {
   return (
     <div className="space-y-6">
       <Card className="glass-card">
-        <CardHeader>
+        <CardHeader className="flex flex-row items-center justify-between">
           <CardTitle className="text-primary">Select Year</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="flex-1 max-w-xs">
-            <label className="text-sm text-muted-foreground mb-2 block">Year</label>
+          <div className="ml-auto w-full max-w-xs">
             <Select value={selectedYear} onValueChange={setSelectedYear}>
               <SelectTrigger className="h-11 bg-background border-border text-foreground">
                 <SelectValue />

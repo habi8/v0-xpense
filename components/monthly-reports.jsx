@@ -180,9 +180,9 @@ export default function MonthlyReports({ transactions }) {
           <CardTitle className="text-primary">Select Month & Year</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="flex gap-3 flex-wrap">
-            <div className="min-w-50 flex-1">
-              <label className="text-sm text-muted-foreground mb-2 block">Month</label>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="min-w-0 flex-1">
+              <label className="mb-2 block text-sm text-muted-foreground">Month</label>
               <Select value={selectedMonth} onValueChange={setSelectedMonth}>
                 <SelectTrigger className="h-11 bg-background border-border text-foreground">
                   <SelectValue />
@@ -197,8 +197,8 @@ export default function MonthlyReports({ transactions }) {
               </Select>
             </div>
 
-            <div className="min-w-50 flex-1">
-              <label className="text-sm text-muted-foreground mb-2 block">Year</label>
+            <div className="min-w-0 flex-1">
+              <label className="mb-2 block text-sm text-muted-foreground">Year</label>
               <Select value={selectedYear} onValueChange={setSelectedYear}>
                 <SelectTrigger className="h-11 bg-background border-border text-foreground">
                   <SelectValue />
