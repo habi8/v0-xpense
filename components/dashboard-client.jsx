@@ -159,7 +159,7 @@ export default function DashboardClient({ user, initialTransactions }) {
 
       {/* Main Content - starts below both header and tabs */}
       <div
-        className={`min-h-0 flex-1 overflow-y-auto pt-35.5 md:pt-37.5 ${loggingOut ? "opacity-0" : "opacity-100"} transition-opacity duration-300`}
+        className={`min-h-0 flex-1 overflow-y-auto pt-36.75 md:pt-37.5 ${loggingOut ? "opacity-0" : "opacity-100"} transition-opacity duration-300`}
         data-scroll-container
       >
         <div className="app-container space-y-6 pb-4 md:pb-8">
