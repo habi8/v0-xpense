@@ -9,10 +9,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 
 const EXPENSE_CATEGORIES = {
-  transport: ["Bus", "CNG", "Rickshaw", "Uber", "Pathao", "Train", "Other"],
-  food: ["Breakfast", "Lunch", "Dinner", "Snacks", "Restaurant", "Other"],
-  transport: ["Bus", "CNG", "Rickshaw", "Pathao", "Uber", "Train", "Other"],
-  food: ["Breakfast", "Lunch", "Dinner", "Snacks", "Restaurant", "Groceries", "Other"],
+  transport: ["Bus", "CNG", "Rickshaw", "Pathao", "Uber", "Train","Flight", "Other"],
+  food: ["Breakfast", "Lunch", "Dinner", "Snacks","Cha/Coffee", "Restaurant", "Groceries", "Other"],
 
   visit: ["Movie", "Park", "Museum", "Friend's place", "Shopping mall", "Other"],
   date: ["Movie", "Restaurant", "Museum", "Exploration", "Other"],
@@ -21,7 +19,7 @@ const EXPENSE_CATEGORIES = {
   tour: ["Hotel", "Travel tickets", "Food", "Activities", "Souvenirs", "Other"],
   bills: ["Electricity", "Water", "Gas", "Internet", "Phone", "Rent", "MRT", "Other"],
   shopping: ["Clothing", "Electronics", "Household", "Personal care", "Groceries", "Other"],
-  others: ["Medicine", "Entertainment", "Miscellaneous", "Other"],
+  others: ["Medicine", "Entertainment","Recreational activities", "Miscellaneous", "Other"]
 }
 
 export default function AddTransactionForm({ userId, onSuccess, onCancel }) {
@@ -55,7 +53,10 @@ export default function AddTransactionForm({ userId, onSuccess, onCancel }) {
         dbType = "income"
       }
 
-      const finalCategory = category === "others" && customCategory ? customCategory : category
+      const finalCategory = category
+      const finalDetails = type === "expense" && category === "others" && details === "Other" && customCategory
+        ? customCategory
+        : details
       const transactionData = {
         user_id: userId,
         type: dbType,
@@ -63,7 +64,7 @@ export default function AddTransactionForm({ userId, onSuccess, onCancel }) {
         date: new Date().toISOString(),
         payment_method: paymentMethod || "cash",
         category: finalCategory || "uncategorized",
-        details: details || null,
+        details: finalDetails || null,
       }
 
       if (type === "bank_deposit" || type === "bank_withdrawal") {
@@ -232,6 +233,7 @@ export default function AddTransactionForm({ userId, onSuccess, onCancel }) {
                     onValueChange={(val) => {
                       setCategory(val)
                       setCustomCategory("")
+                      setDetails("")
                     }}
                     required
                   >
@@ -243,12 +245,12 @@ export default function AddTransactionForm({ userId, onSuccess, onCancel }) {
                       <SelectItem value="food">Food</SelectItem>
                       <SelectItem value="visit">Visit</SelectItem>
                       <SelectItem value="date">Date</SelectItem>
-                      <SelectItem value="lending">Lending Money</SelectItem>
+                      <SelectItem value="lending">Lending/Giving</SelectItem>
                       <SelectItem value="helped">Helped With</SelectItem>
                       <SelectItem value="tour">Tour</SelectItem>
                       <SelectItem value="bills">Bills</SelectItem>
                       <SelectItem value="shopping">Shopping</SelectItem>
-                      <SelectItem value="others">Others</SelectItem>
+                      <SelectItem value="others">Other expenses</SelectItem>
                     </SelectContent>
                   </Select>
                 ) : (
@@ -264,32 +266,21 @@ export default function AddTransactionForm({ userId, onSuccess, onCancel }) {
                 )}
               </div>
 
-              {type === "expense" && category === "others" && (
-                <div className="space-y-2">
-                  <Label htmlFor="customCategory" className="text-foreground">
-                    Custom Category Name
-                  </Label>
-                  <Input
-                    id="customCategory"
-                    type="text"
-                    placeholder="e.g., Haircut, Books, etc."
-                    value={customCategory}
-                    onChange={(e) => setCustomCategory(e.target.value)}
-                    required
-                    className="bg-background/50 border-primary/20 text-foreground"
-                  />
-                </div>
-              )}
-
               {/* Details */}
-              {type === "expense" && category && category !== "others" && EXPENSE_CATEGORIES[category] ? (
+              {type === "expense" && category && EXPENSE_CATEGORIES[category] ? (
                 <div className="space-y-2">
                   <Label htmlFor="details" className="text-foreground">
-                    Details
+                    Subcategory (Optional)
                   </Label>
-                  <Select value={details} onValueChange={setDetails}>
+                  <Select
+                    value={details}
+                    onValueChange={(value) => {
+                      setDetails(value)
+                      if (value !== "Other") setCustomCategory("")
+                    }}
+                  >
                     <SelectTrigger className="bg-background/50 border-primary/20 text-foreground">
-                      <SelectValue placeholder="Select or skip" />
+                      <SelectValue placeholder="Select a subcategory or skip" />
                     </SelectTrigger>
                     <SelectContent className="bg-popover text-popover-foreground border-border">
                       {EXPENSE_CATEGORIES[category].map((item) => (
@@ -299,6 +290,16 @@ export default function AddTransactionForm({ userId, onSuccess, onCancel }) {
                       ))}
                     </SelectContent>
                   </Select>
+                  {category === "others" && details === "Other" && (
+                    <Input
+                      id="customCategory"
+                      type="text"
+                      placeholder="Enter a custom subcategory"
+                      value={customCategory}
+                      onChange={(e) => setCustomCategory(e.target.value)}
+                      className="bg-background/50 border-primary/20 text-foreground"
+                    />
+                  )}
                 </div>
               ) : (
                 <div className="space-y-2">

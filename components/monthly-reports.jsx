@@ -4,35 +4,29 @@ import { useState, useMemo } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from "recharts"
+import CurrencyAmount from "@/components/currency-amount"
 
 const CATEGORY_COLORS = {
-  transport: "hsl(200 70% 45%)",
-  food: "hsl(10 70% 50%)",
-  visit: "hsl(280 60% 50%)",
-  lending: "hsl(40 70% 45%)",
-  helped: "hsl(120 60% 45%)",
-  tour: "hsl(350 65% 48%)",
-  bills: "hsl(180 70% 40%)",
-  shopping: "hsl(300 55% 48%)",
-  others: "hsl(60 65% 45%)",
-  bank_deposit: "hsl(0 0% 85%)",
+  transport: "var(--category-transport)",
+  food: "var(--category-food)",
+  visit: "var(--category-visit)",
+  lending: "var(--category-lending)",
+  helped: "var(--category-helped)",
+  tour: "var(--category-tour)",
+  bills: "var(--category-bills)",
+  shopping: "var(--category-shopping)",
+  others: "var(--category-others)",
+  bank_deposit: "var(--category-bank)",
 }
 
 const INCOME_COLORS = {
-  salary: "hsl(142 70% 45%)",
-  others: "hsl(45 90% 50%)",
+  salary: "var(--income-salary)",
+  others: "var(--income-other)",
 }
 
 const CHART_COLORS = [
-  "hsl(var(--chart-1))",
-  "hsl(var(--chart-2))",
-  "hsl(var(--chart-3))",
-  "hsl(var(--chart-4))",
-  "hsl(var(--chart-5))",
-  "hsl(58 90% 50%)",
-  "hsl(348 83% 47%)",
-  "hsl(45 93% 51%)",
-  "hsl(280 85% 55%)",
+  "var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)",
+  "var(--chart-monthly-6)", "var(--chart-monthly-7)", "var(--chart-monthly-8)", "var(--chart-monthly-9)",
 ]
 
 export default function MonthlyReports({ transactions }) {
@@ -173,22 +167,24 @@ export default function MonthlyReports({ transactions }) {
       return CATEGORY_COLORS.bank_deposit
     }
     const categoryKey = Object.keys(CATEGORY_COLORS).find((key) => key.toLowerCase() === categoryName.toLowerCase())
-    return categoryKey ? CATEGORY_COLORS[categoryKey] : CHART_COLORS[Math.floor(Math.random() * CHART_COLORS.length)]
+    if (categoryKey) return CATEGORY_COLORS[categoryKey]
+    const stableIndex = [...categoryName].reduce((sum, character) => sum + character.charCodeAt(0), 0)
+    return CHART_COLORS[stableIndex % CHART_COLORS.length]
   }
 
   return (
     <div className="space-y-6">
       {/* Month/Year Selection */}
-      <Card className="glass-card border-primary/20">
+      <Card className="glass-card">
         <CardHeader>
           <CardTitle className="text-primary">Select Month & Year</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="flex gap-3 flex-wrap">
-            <div className="flex-1 min-w-[200px]">
+            <div className="min-w-50 flex-1">
               <label className="text-sm text-muted-foreground mb-2 block">Month</label>
               <Select value={selectedMonth} onValueChange={setSelectedMonth}>
-                <SelectTrigger className="bg-background/50 border-primary/20 text-foreground">
+                <SelectTrigger className="h-11 bg-background border-border text-foreground">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className="bg-popover text-popover-foreground border-border">
@@ -201,10 +197,10 @@ export default function MonthlyReports({ transactions }) {
               </Select>
             </div>
 
-            <div className="flex-1 min-w-[200px]">
+            <div className="min-w-50 flex-1">
               <label className="text-sm text-muted-foreground mb-2 block">Year</label>
               <Select value={selectedYear} onValueChange={setSelectedYear}>
-                <SelectTrigger className="bg-background/50 border-primary/20 text-foreground">
+                <SelectTrigger className="h-11 bg-background border-border text-foreground">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className="bg-popover text-popover-foreground border-border">
@@ -221,74 +217,76 @@ export default function MonthlyReports({ transactions }) {
       </Card>
 
       {/* Monthly Summary */}
-      <div className="grid sm:grid-cols-3 gap-4">
-        <Card className="glass-card border-primary/20">
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Card className="glass-card report-summary-card">
           <CardHeader className="pb-3">
             <CardDescription className="text-foreground/60">Monthly Earnings</CardDescription>
-            <CardTitle className="text-3xl text-green-400">৳{monthlyEarnings.toFixed(2)}</CardTitle>
+            <CardTitle className="wrap-break-word text-2xl font-extrabold text-green-400 sm:text-3xl"><CurrencyAmount value={monthlyEarnings} /></CardTitle>
           </CardHeader>
         </Card>
 
-        <Card className="glass-card border-primary/20">
+        <Card className="glass-card report-summary-card">
           <CardHeader className="pb-3">
             <CardDescription className="text-foreground/60">Monthly Expense</CardDescription>
-            <CardTitle className="text-3xl text-red-400">৳{monthlyExpense.toFixed(2)}</CardTitle>
+            <CardTitle className="wrap-break-word text-2xl font-extrabold text-red-400 sm:text-3xl"><CurrencyAmount value={monthlyExpense} /></CardTitle>
           </CardHeader>
         </Card>
 
-        <Card className="glass-card border-primary/20">
+        <Card className="glass-card report-summary-card">
           <CardHeader className="pb-3">
             <CardDescription className="text-foreground/60">Net Savings</CardDescription>
-            <CardTitle className={`text-3xl ${netSavings >= 0 ? "text-primary" : "text-red-400"}`}>
-              ৳{netSavings.toFixed(2)}
+            <CardTitle className={`wrap-break-word text-2xl font-extrabold sm:text-3xl ${netSavings >= 0 ? "text-primary" : "text-red-400"}`}>
+              <CurrencyAmount value={netSavings} />
             </CardTitle>
           </CardHeader>
         </Card>
       </div>
 
-      <Card className="glass-card border-primary/20">
+      <div className="grid gap-4 lg:grid-cols-2">
+      <Card className="glass-card">
         <CardHeader className="pb-3">
           <CardDescription className="text-foreground/60">Expense Comparison vs Previous Month</CardDescription>
           <div className="flex items-center justify-between mt-2">
-            <CardTitle className="text-2xl text-primary">
-              {expenseDifference >= 0 ? "↑" : "↓"} ৳{Math.abs(expenseDifference).toFixed(2)}
+            <CardTitle className={`text-2xl font-extrabold ${expenseDifference > 0 ? "text-red-400" : expenseDifference < 0 ? "text-green-400" : "text-foreground"}`}>
+              {expenseDifference > 0 ? "↑" : expenseDifference < 0 ? "↓" : "—"} <CurrencyAmount value={Math.abs(expenseDifference)} />
             </CardTitle>
-            <span className={`text-lg font-semibold ${expenseDifference >= 0 ? "text-red-400" : "text-green-400"}`}>
+            <span className={`text-lg font-semibold ${expenseDifference > 0 ? "text-red-400" : expenseDifference < 0 ? "text-green-400" : "text-foreground"}`}>
               {expenseDifferencePercent}%
             </span>
           </div>
           <p className="text-sm text-muted-foreground mt-2">
-            {expenseDifference > 0 ? "More" : "Less"} than {months.find((m) => m.value === previousMonth)?.label}
+            {expenseDifference > 0 ? "More" : expenseDifference < 0 ? "Less" : "The same as"} {months.find((m) => m.value === previousMonth)?.label}
           </p>
         </CardHeader>
       </Card>
 
       {/* Earnings Comparison vs Previous Month */}
-      <Card className="glass-card border-primary/20">
+      <Card className="glass-card">
         <CardHeader className="pb-3">
           <CardDescription className="text-foreground/60">Earnings Comparison vs Previous Month</CardDescription>
           <div className="flex items-center justify-between mt-2">
-            <CardTitle className="text-2xl text-green-400">
-              {earningsDifference >= 0 ? "↑" : "↓"} ৳{Math.abs(earningsDifference).toFixed(2)}
+            <CardTitle className={`text-2xl font-extrabold ${earningsDifference > 0 ? "text-green-400" : earningsDifference < 0 ? "text-red-400" : "text-foreground"}`}>
+              {earningsDifference >= 0 ? "↑" : "↓"} <CurrencyAmount value={Math.abs(earningsDifference)} />
             </CardTitle>
-            <span className={`text-lg font-semibold ${earningsDifference >= 0 ? "text-green-400" : "text-red-400"}`}>
+            <span className={`text-lg font-semibold ${earningsDifference > 0 ? "text-green-400" : earningsDifference < 0 ? "text-red-400" : "text-foreground"}`}>
               {earningsDifferencePercent}%
             </span>
           </div>
           <p className="text-sm text-muted-foreground mt-2">
-            {earningsDifference > 0 ? "More" : "Less"} than {months.find((m) => m.value === previousMonth)?.label}
+            {earningsDifference > 0 ? "More" : earningsDifference < 0 ? "Less" : "The same as"} {months.find((m) => m.value === previousMonth)?.label}
           </p>
         </CardHeader>
       </Card>
+      </div>
 
       {/* Top Spending Category */}
       {topSpendingCategory && (
-        <Card className="glass-card border-primary/20 border-2 border-yellow-500/50">
+        <Card className="glass-card top-category-card">
           <CardHeader className="pb-3">
             <CardDescription className="text-foreground/60">Top Spending Category</CardDescription>
             <div className="flex items-center justify-between mt-2">
               <CardTitle className="text-2xl text-primary">{topSpendingCategory.name}</CardTitle>
-              <span className="text-xl text-primary">৳{topSpendingCategory.value.toFixed(2)}</span>
+              <span className="text-xl text-primary"><CurrencyAmount value={topSpendingCategory.value} /></span>
             </div>
           </CardHeader>
         </Card>
@@ -296,7 +294,7 @@ export default function MonthlyReports({ transactions }) {
 
       {/* Pie Chart */}
       {expenseBreakdown.length > 0 ? (
-        <Card className="glass-card border-primary/20">
+        <Card className="glass-card">
           <CardHeader>
             <CardTitle className="text-primary">Expense Breakdown by Category</CardTitle>
             <CardDescription>
@@ -315,28 +313,28 @@ export default function MonthlyReports({ transactions }) {
                       labelLine={false}
                       label={false}
                       outerRadius={{ xs: 80, sm: 100, md: 120 }}
-                      fill="#8884d8"
+                      fill="var(--chart-1)"
                       dataKey="value"
                     >
                       {expenseBreakdown.map((entry, index) => (
                         <Cell key={`cell-${index}`} fill={getCategoryColor(entry.name)} />
                       ))}
                     </Pie>
-                    <Tooltip formatter={(value) => `৳${value.toFixed(2)}`} />
+                    <Tooltip formatter={(value) => <CurrencyAmount value={value} />} />
                     <Legend wrapperStyle={{ paddingTop: "20px" }} />
                   </PieChart>
                 </ResponsiveContainer>
               </div>
               <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {expenseBreakdown.map((entry, index) => (
-                  <div key={index} className="flex items-center gap-2 p-2 rounded bg-background/50">
+                      <div key={index} className="flex min-w-0 items-center gap-3 rounded-lg border border-border bg-background/60 p-3">
                     <div
-                      className="w-4 h-4 rounded-full flex-shrink-0"
+                      className="h-4 w-4 shrink-0 rounded-full"
                       style={{ backgroundColor: getCategoryColor(entry.name) }}
                     />
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium text-foreground truncate">{entry.name}</p>
-                      <p className="text-xs text-muted-foreground">৳{entry.value.toFixed(2)}</p>
+                      <p className="text-xs text-muted-foreground"><CurrencyAmount value={entry.value} /></p>
                     </div>
                   </div>
                 ))}
@@ -345,7 +343,7 @@ export default function MonthlyReports({ transactions }) {
           </CardContent>
         </Card>
       ) : (
-        <Card className="glass-card border-primary/20">
+        <Card className="glass-card">
           <CardContent className="pt-6 text-center text-muted-foreground">
             No expense data available for this month
           </CardContent>
@@ -353,7 +351,7 @@ export default function MonthlyReports({ transactions }) {
       )}
 
       {/* Income Breakdown Cards */}
-      <Card className="glass-card border-primary/20">
+      <Card className="glass-card">
         <CardHeader>
           <CardTitle className="text-green-400">Income Sources</CardTitle>
           <CardDescription>
@@ -361,20 +359,20 @@ export default function MonthlyReports({ transactions }) {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-2 gap-4">
-            <Card className="bg-green-500/10 border-green-500/30">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Card className="bg-green-500/10 border-green-500/30 rounded-xl">
               <CardHeader className="p-3 sm:p-4">
                 <CardDescription className="text-xs sm:text-sm text-green-400/80">Salary</CardDescription>
-                <CardTitle className="text-lg sm:text-xl md:text-2xl text-green-400 break-words mt-2">
-                  ৳{(incomeBreakdown.find((i) => i.name === "Salary")?.value || 0).toFixed(2)}
+                <CardTitle className="mt-2 text-lg wrap-break-word text-green-400 sm:text-xl md:text-2xl">
+                  <CurrencyAmount value={incomeBreakdown.find((i) => i.name === "Salary")?.value || 0} />
                 </CardTitle>
               </CardHeader>
             </Card>
-            <Card className="bg-yellow-500/10 border-yellow-500/30">
+            <Card className="bg-green-500/10 border-green-500/30 rounded-xl">
               <CardHeader className="p-3 sm:p-4">
-                <CardDescription className="text-xs sm:text-sm text-yellow-400/80">Others</CardDescription>
-                <CardTitle className="text-lg sm:text-xl md:text-2xl text-yellow-400 break-words mt-2">
-                  ৳{(incomeBreakdown.find((i) => i.name === "Others")?.value || 0).toFixed(2)}
+                <CardDescription className="text-xs text-green-400/80 sm:text-sm">Others</CardDescription>
+                <CardTitle className="mt-2 wrap-break-word text-lg font-bold text-green-400 sm:text-xl md:text-2xl">
+                  <CurrencyAmount value={incomeBreakdown.find((i) => i.name === "Others")?.value || 0} />
                 </CardTitle>
               </CardHeader>
             </Card>

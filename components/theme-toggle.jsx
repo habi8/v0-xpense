@@ -41,8 +41,8 @@ export default function ThemeToggle() {
       variant="ghost"
       size="sm"
       onClick={handleThemeToggle}
-      className="text-muted-foreground hover:text-foreground hover:bg-secondary/20 transition-colors"
-      title={`Switch to ${theme === "classic" ? "Comfort" : "Classic"} Mode`}
+      className="app-theme-toggle text-muted-foreground hover:text-foreground hover:bg-secondary/20 transition-colors"
+      title={`Switch to ${theme === "classic" ? "Light" : "Dark"} Mode`}
     >
       {theme === "classic" ? (
         <Moon className="h-4 w-4" />
@@ -50,7 +50,7 @@ export default function ThemeToggle() {
         <Sun className="h-4 w-4" />
       )}
       <span className="ml-2 text-xs font-medium hidden sm:inline">
-        {theme === "classic" ? "Comfort" : "Classic"}
+        {theme === "classic" ? "Light" : "Dark"}
       </span>
     </Button>
   )

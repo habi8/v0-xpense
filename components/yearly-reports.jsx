@@ -16,18 +16,20 @@ import {
   Legend,
   ResponsiveContainer,
 } from "recharts"
+import CurrencyAmount from "@/components/currency-amount"
 
 const CATEGORY_COLORS = {
-  transport: "hsl(200 70% 45%)",
-  food: "hsl(10 70% 50%)",
-  visit: "hsl(280 60% 50%)",
-  lending: "hsl(40 70% 45%)",
-  helped: "hsl(120 60% 45%)",
-  tour: "hsl(350 65% 48%)",
-  bills: "hsl(180 70% 40%)",
-  shopping: "hsl(300 55% 48%)",
-  others: "hsl(60 65% 45%)",
+  transport: "var(--category-transport)",
+  food: "var(--category-food)",
+  visit: "var(--category-visit)",
+  lending: "var(--category-lending)",
+  helped: "var(--category-helped)",
+  tour: "var(--category-tour)",
+  bills: "var(--category-bills)",
+  shopping: "var(--category-shopping)",
+  others: "var(--category-others)",
 }
+const CHART_COLORS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)", "var(--chart-6)"]
 
 export default function YearlyReports({ transactions }) {
   const currentYear = new Date().getFullYear()
@@ -132,12 +134,14 @@ export default function YearlyReports({ transactions }) {
 
   function getCategoryColor(categoryName) {
     const categoryKey = Object.keys(CATEGORY_COLORS).find((key) => key.toLowerCase() === categoryName.toLowerCase())
-    return categoryKey ? CATEGORY_COLORS[categoryKey] : "hsl(200 100% 50%)"
+    if (categoryKey) return CATEGORY_COLORS[categoryKey]
+    const stableIndex = [...categoryName].reduce((sum, character) => sum + character.charCodeAt(0), 0)
+    return CHART_COLORS[stableIndex % CHART_COLORS.length]
   }
 
   return (
     <div className="space-y-6">
-      <Card className="glass-card border-primary/20">
+      <Card className="glass-card">
         <CardHeader>
           <CardTitle className="text-primary">Select Year</CardTitle>
         </CardHeader>
@@ -145,7 +149,7 @@ export default function YearlyReports({ transactions }) {
           <div className="flex-1 max-w-xs">
             <label className="text-sm text-muted-foreground mb-2 block">Year</label>
             <Select value={selectedYear} onValueChange={setSelectedYear}>
-              <SelectTrigger className="bg-background/50 border-primary/20 text-foreground">
+              <SelectTrigger className="h-11 bg-background border-border text-foreground">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent className="bg-popover text-popover-foreground border-border">
@@ -161,33 +165,33 @@ export default function YearlyReports({ transactions }) {
       </Card>
 
       {/* Yearly Summary */}
-      <div className="grid sm:grid-cols-3 gap-4">
-        <Card className="glass-card border-primary/20">
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Card className="glass-card report-summary-card">
           <CardHeader className="pb-3">
             <CardDescription className="text-foreground/60">Yearly Earnings</CardDescription>
-            <CardTitle className="text-3xl text-green-400">৳{totalYearlyEarnings.toFixed(2)}</CardTitle>
+            <CardTitle className="wrap-break-word text-2xl font-extrabold text-green-400 sm:text-3xl"><CurrencyAmount value={totalYearlyEarnings} /></CardTitle>
           </CardHeader>
         </Card>
 
-        <Card className="glass-card border-primary/20">
+        <Card className="glass-card report-summary-card">
           <CardHeader className="pb-3">
             <CardDescription className="text-foreground/60">Yearly Expense</CardDescription>
-            <CardTitle className="text-3xl text-red-400">৳{totalYearlyExpense.toFixed(2)}</CardTitle>
+            <CardTitle className="wrap-break-word text-2xl font-extrabold text-red-400 sm:text-3xl"><CurrencyAmount value={totalYearlyExpense} /></CardTitle>
           </CardHeader>
         </Card>
 
-        <Card className="glass-card border-primary/20">
+        <Card className="glass-card report-summary-card">
           <CardHeader className="pb-3">
             <CardDescription className="text-foreground/60">Net Savings</CardDescription>
-            <CardTitle className={`text-3xl ${yearlyNetSavings >= 0 ? "text-primary" : "text-red-400"}`}>
-              ৳{yearlyNetSavings.toFixed(2)}
+            <CardTitle className={`wrap-break-word text-2xl font-extrabold sm:text-3xl ${yearlyNetSavings >= 0 ? "text-primary" : "text-red-400"}`}>
+              <CurrencyAmount value={yearlyNetSavings} />
             </CardTitle>
           </CardHeader>
         </Card>
       </div>
 
       {monthlyEarningsExpenses.some((m) => m.earnings > 0 || m.expenses > 0) ? (
-        <Card className="glass-card border-primary/20">
+        <Card className="glass-card">
           <CardHeader>
             <CardTitle className="text-primary">Monthly Earnings vs Expenses</CardTitle>
             <CardDescription>Earnings and expenses comparison by month for {selectedYear}</CardDescription>
@@ -196,20 +200,20 @@ export default function YearlyReports({ transactions }) {
             <div style={{ width: "100%", height: 400 }}>
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={monthlyEarningsExpenses} margin={{ top: 20, right: 30, left: 0, bottom: 20 }}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="month" />
-                  <YAxis />
-                  <Tooltip formatter={(value) => `৳${value.toFixed(2)}`} contentStyle={{ backgroundColor: "#1a1a1a", border: "1px solid #333", borderRadius: "4px" }} textStyle={{ color: "#fff" }} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+                  <XAxis dataKey="month" tick={{ fill: "var(--muted-foreground)" }} axisLine={{ stroke: "var(--border)" }} tickLine={false} />
+                  <YAxis tick={{ fill: "var(--muted-foreground)" }} axisLine={false} tickLine={false} width={64} />
+                  <Tooltip formatter={(value) => <CurrencyAmount value={value} />} contentStyle={{ backgroundColor: "var(--popover)", border: "1px solid var(--border)", borderRadius: "10px" }} />
                   <Legend />
-                  <Bar dataKey="earnings" fill="hsl(120 100% 50%)" name="Earnings" />
-                  <Bar dataKey="expenses" fill="hsl(10 100% 60%)" name="Expenses" />
+                  <Bar dataKey="earnings" fill="var(--chart-2)" name="Earnings" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="expenses" fill="var(--chart-3)" name="Expenses" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
           </CardContent>
         </Card>
       ) : (
-        <Card className="glass-card border-primary/20">
+        <Card className="glass-card">
           <CardContent className="pt-6 text-center text-muted-foreground">
             No earnings/expense data available for {selectedYear}
           </CardContent>
@@ -218,7 +222,7 @@ export default function YearlyReports({ transactions }) {
 
       {/* Yearly Expense Pie Chart */}
       {yearlyExpenseBreakdown.length > 0 ? (
-        <Card className="glass-card border-primary/20">
+        <Card className="glass-card">
           <CardHeader>
             <CardTitle className="text-primary">Yearly Expense Breakdown by Category</CardTitle>
             <CardDescription>Distribution of all expenses for {selectedYear}</CardDescription>
@@ -235,28 +239,28 @@ export default function YearlyReports({ transactions }) {
                       labelLine={false}
                       label={false}
                       outerRadius={{ xs: 80, sm: 100, md: 120 }}
-                      fill="#8884d8"
+                      fill="var(--chart-1)"
                       dataKey="value"
                     >
                       {yearlyExpenseBreakdown.map((entry, index) => (
                         <Cell key={`cell-${index}`} fill={getCategoryColor(entry.name)} />
                       ))}
                     </Pie>
-                    <Tooltip formatter={(value) => `৳${value.toFixed(2)}`} />
+                    <Tooltip formatter={(value) => <CurrencyAmount value={value} />} />
                     <Legend wrapperStyle={{ paddingTop: "20px" }} />
                   </PieChart>
                 </ResponsiveContainer>
               </div>
               <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {yearlyExpenseBreakdown.map((entry, index) => (
-                  <div key={index} className="flex items-center gap-2 p-2 rounded bg-background/50">
+                      <div key={index} className="flex min-w-0 items-center gap-3 rounded-lg border border-border bg-background/60 p-3">
                     <div
-                      className="w-4 h-4 rounded-full flex-shrink-0"
+                      className="h-4 w-4 shrink-0 rounded-full"
                       style={{ backgroundColor: getCategoryColor(entry.name) }}
                     />
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium text-foreground truncate">{entry.name}</p>
-                      <p className="text-xs text-muted-foreground">৳{entry.value.toFixed(2)}</p>
+                      <p className="text-xs text-muted-foreground"><CurrencyAmount value={entry.value} /></p>
                     </div>
                   </div>
                 ))}
@@ -265,7 +269,7 @@ export default function YearlyReports({ transactions }) {
           </CardContent>
         </Card>
       ) : (
-        <Card className="glass-card border-primary/20">
+        <Card className="glass-card">
           <CardContent className="pt-6 text-center text-muted-foreground">
             No expense data available for {selectedYear}
           </CardContent>
@@ -274,7 +278,7 @@ export default function YearlyReports({ transactions }) {
 
       {/* Monthly Cash vs bKash Comparison */}
       {monthlyPaymentBreakdown.some((m) => m.cash > 0 || m.bkash > 0) ? (
-        <Card className="glass-card border-primary/20">
+        <Card className="glass-card">
           <CardHeader>
             <CardTitle className="text-primary">Monthly Cash vs bKash Expenses</CardTitle>
             <CardDescription>Payment method breakdown by month for {selectedYear}</CardDescription>
@@ -283,20 +287,20 @@ export default function YearlyReports({ transactions }) {
             <div style={{ width: "100%", height: 400 }}>
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={monthlyPaymentBreakdown} margin={{ top: 20, right: 30, left: 0, bottom: 20 }}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="month" />
-                  <YAxis />
-                  <Tooltip formatter={(value) => `৳${value.toFixed(2)}`} contentStyle={{ backgroundColor: "#1a1a1a", border: "1px solid #333", borderRadius: "4px" }} textStyle={{ color: "#fff" }} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+                  <XAxis dataKey="month" tick={{ fill: "var(--muted-foreground)" }} axisLine={{ stroke: "var(--border)" }} tickLine={false} />
+                  <YAxis tick={{ fill: "var(--muted-foreground)" }} axisLine={false} tickLine={false} width={64} />
+                  <Tooltip formatter={(value) => <CurrencyAmount value={value} />} contentStyle={{ backgroundColor: "var(--popover)", border: "1px solid var(--border)", borderRadius: "10px" }} />
                   <Legend />
-                  <Bar dataKey="cash" fill="hsl(58 90% 50%)" name="Cash" />
-                  <Bar dataKey="bkash" fill="hsl(280 85% 55%)" name="bKash" />
+                  <Bar dataKey="cash" fill="var(--chart-1)" name="Cash" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="bkash" fill="var(--chart-5)" name="bKash" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
           </CardContent>
         </Card>
       ) : (
-        <Card className="glass-card border-primary/20">
+        <Card className="glass-card">
           <CardContent className="pt-6 text-center text-muted-foreground">
             No payment method data available for {selectedYear}
           </CardContent>

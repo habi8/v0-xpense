@@ -10,17 +10,33 @@ import AddTransactionForm from "@/components/add-transaction-form"
 import TransactionsList from "@/components/transactions-list"
 import MonthlyReports from "@/components/monthly-reports"
 import YearlyReports from "@/components/yearly-reports"
+import BudgetsManager from "@/components/budgets-manager"
+import CurrencyAmount from "@/components/currency-amount"
 import Loader from "@/components/loader"
 import ThemeToggle from "@/components/theme-toggle"
-import { TrendingUp, TrendingDown } from "lucide-react"
+import { TrendingUp, TrendingDown, Wallet, Plus, LayoutDashboard, BarChart3, CalendarDays, PiggyBank } from "lucide-react"
 
 export default function DashboardClient({ user, initialTransactions }) {
   const [transactions, setTransactions] = useState(initialTransactions)
+  const [budgets, setBudgets] = useState([])
   const [showForm, setShowForm] = useState(false)
   const [activeTab, setActiveTab] = useState("dashboard")
   const [loggingOut, setLoggingOut] = useState(false)
   const router = useRouter()
   const supabase = createClient()
+
+  async function refreshBudgets() {
+    const { data, error } = await supabase
+      .from("budgets")
+      .select("*, budget_categories(*)")
+      .order("created_at", { ascending: false })
+
+    if (!error && data) setBudgets(data)
+  }
+
+  useEffect(() => {
+    refreshBudgets()
+  }, [])
 
   // Scroll to top when tab changes
   useEffect(() => {
@@ -52,19 +68,22 @@ export default function DashboardClient({ user, initialTransactions }) {
     refreshTransactions()
   }
 
-  const totalEarnings = transactions
+  // Keep the dashboard and reports strictly separate from budget expenses.
+  const personalTransactions = transactions.filter((transaction) => !transaction.is_budget_expense && !transaction.budget_id)
+
+  const totalEarnings = personalTransactions
     .filter((t) => t.type === "income" || t.type === "earnings")
     .reduce((sum, t) => sum + Number.parseFloat(t.amount), 0)
 
-  const totalExpense = transactions
+  const totalExpense = personalTransactions
     .filter((t) => t.type === "expense")
     .reduce((sum, t) => sum + Number.parseFloat(t.amount), 0)
 
-  const bankDeposits = transactions
+  const bankDeposits = personalTransactions
     .filter((t) => t.type === "bank_deposit")
     .reduce((sum, t) => sum + Number.parseFloat(t.amount), 0)
 
-  const bankWithdrawals = transactions
+  const bankWithdrawals = personalTransactions
     .filter((t) => t.type === "bank_withdrawal")
     .reduce((sum, t) => sum + Number.parseFloat(t.amount), 0)
 
@@ -72,17 +91,17 @@ export default function DashboardClient({ user, initialTransactions }) {
   const balance = totalEarnings - totalExpense - bankDeposits + bankWithdrawals
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="flex h-dvh flex-col overflow-hidden">
       {loggingOut && <Loader message="Signing out..." />}
 
       {/* Fixed Header */}
       <div
-        className={`fixed top-0 left-0 right-0 z-50 bg-background/95 backdrop-blur-sm p-4 md:p-8 ${loggingOut ? "opacity-0" : "opacity-100"} transition-opacity duration-300`}
+        className={`fixed top-0 left-0 right-0 z-50 bg-background py-3 md:py-4 ${loggingOut ? "opacity-0" : "opacity-100"} transition-opacity duration-300`}
       >
-        <div className="max-w-6xl mx-auto flex items-center justify-between">
+        <div className="app-container flex items-center justify-between">
           <div>
-            <h1 className="text-4xl font-bold text-primary">XPENSE</h1>
-            <p className="text-muted-foreground">{user.email}</p>
+            <h1 className="app-logo text-[1.9rem] font-extrabold leading-none tracking-[-0.06em] text-primary sm:text-3xl">XPENSE</h1>
+            <p className="mt-1 text-xs text-muted-foreground sm:text-sm">{user.email}</p>
           </div>
           <div className="flex items-center gap-2">
             <ThemeToggle />
@@ -90,7 +109,7 @@ export default function DashboardClient({ user, initialTransactions }) {
               variant="outline"
               onClick={handleLogout}
               disabled={loggingOut}
-              className="border-primary/20 text-foreground hover:bg-primary hover:text-primary-foreground bg-transparent"
+              className="app-logout h-9 rounded-lg border-border bg-transparent px-4 text-foreground hover:border-primary hover:bg-primary hover:text-primary-foreground"
             >
               {loggingOut ? "Signing out..." : "Logout"}
             </Button>
@@ -100,77 +119,87 @@ export default function DashboardClient({ user, initialTransactions }) {
 
       {/* Fixed Tabs - positioned below header */}
       <div
-        className={`fixed top-[86px] md:top-[116px] left-0 right-0 z-40 bg-background/95 backdrop-blur-sm ${loggingOut ? "opacity-0" : "opacity-100"} transition-opacity duration-300`}
+        className={`fixed top-17 md:top-19 left-0 right-0 z-40 bg-background ${loggingOut ? "opacity-0" : "opacity-100"} transition-opacity duration-300`}
       >
-        <div className="w-full px-4 md:px-8 py-3">
-          <div className="max-w-6xl mx-auto">
+        <div className="app-container py-2">
             <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full transition-all duration-300">
-              <TabsList className="grid w-full grid-cols-3 bg-secondary/20 border border-primary/20">
+              <TabsList className="grid h-auto w-full grid-cols-4 rounded-xl border border-border bg-card p-1">
                 <TabsTrigger
                   value="dashboard"
-                  className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground transition-all duration-300"
+                  className="min-h-10 gap-2 rounded-lg px-2 text-xs font-semibold text-muted-foreground transition-colors data-[state=active]:bg-primary data-[state=active]:text-primary-foreground sm:text-sm"
                 >
-                  Dashboard
+                  <LayoutDashboard aria-hidden="true" className="h-4 w-4" />
+                  <span>Dashboard</span>
                 </TabsTrigger>
                 <TabsTrigger
                   value="reports"
-                  className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground transition-all duration-300"
+                  className="min-h-10 gap-2 rounded-lg px-2 text-xs font-semibold text-muted-foreground transition-colors data-[state=active]:bg-primary data-[state=active]:text-primary-foreground sm:text-sm"
                 >
-                  Monthly Reports
+                  <BarChart3 aria-hidden="true" className="h-4 w-4" />
+                  <span>Monthly Reports</span>
                 </TabsTrigger>
                 <TabsTrigger
                   value="yearly"
-                  className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground transition-all duration-300"
+                  className="min-h-10 gap-2 rounded-lg px-2 text-xs font-semibold text-muted-foreground transition-colors data-[state=active]:bg-primary data-[state=active]:text-primary-foreground sm:text-sm"
                 >
-                  Yearly Reports
+                  <CalendarDays aria-hidden="true" className="h-4 w-4" />
+                  <span>Yearly Reports</span>
+                </TabsTrigger>
+                <TabsTrigger
+                  value="budgets"
+                  className="min-h-10 gap-2 rounded-lg px-2 text-xs font-semibold text-muted-foreground transition-colors data-[state=active]:bg-primary data-[state=active]:text-primary-foreground sm:text-sm"
+                >
+                  <PiggyBank aria-hidden="true" className="h-4 w-4" />
+                  <span>Budgets</span>
                 </TabsTrigger>
               </TabsList>
             </Tabs>
-          </div>
         </div>
       </div>
 
       {/* Main Content - starts below both header and tabs */}
       <div
-        className={`flex-1 overflow-y-auto pt-[150px] md:pt-[180px] ${loggingOut ? "opacity-0" : "opacity-100"} transition-opacity duration-300`}
+        className={`min-h-0 flex-1 overflow-y-auto pt-33 md:pt-36 ${loggingOut ? "opacity-0" : "opacity-100"} transition-opacity duration-300`}
         data-scroll-container
       >
-        <div className="px-4 md:px-8 pb-4 md:pb-8">
-          <div className="max-w-6xl mx-auto space-y-6 w-full">
+        <div className="app-container space-y-6 pb-4 md:pb-8">
             {/* Tab Content */}
             <div>
               {/* Dashboard Tab */}
               {activeTab === "dashboard" && (
-                <div className="space-y-6 animate-fadeIn">
+                <div className="space-y-5 animate-fadeIn">
                   {/* Summary Cards */}
                   <div className="grid gap-4">
                     {/* Current Balance - Full Width */}
-                    <Card className="glass-card border-primary/20">
-                      <CardHeader className="pb-3">
-                        <CardDescription className="text-foreground/60">Current Balance</CardDescription>
-                        <CardTitle className="text-5xl text-primary">৳{balance.toFixed(2)}</CardTitle>
+                      <Card className="glass-card balance-card">
+                        <CardHeader className="flex min-h-28 flex-row items-center justify-between gap-4 py-5 sm:min-h-33">
+                          <div className="min-w-0">
+                            <CardDescription className="mb-1 text-sm font-medium">Current Balance</CardDescription>
+                            <CardTitle className="wrap-break-word text-4xl font-extrabold tracking-tight text-primary sm:text-5xl"><CurrencyAmount value={balance} /></CardTitle>
+                          </div>
+                          <Wallet className="h-10 w-10 shrink-0 text-muted-foreground/25 sm:h-12 sm:w-12" strokeWidth={1.8} />
                       </CardHeader>
                     </Card>
 
                     {/* Earnings and Expense Cards Side by Side */}
-                    <div className="grid grid-cols-2 gap-4">
-                      <Card className="glass-card border-primary/20">
-                        <CardHeader className="pb-3">
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                      <Card className="glass-card">
+                        <CardHeader className="min-h-25 pb-4">
                           <div className="flex items-center justify-between">
                             <CardDescription className="text-foreground/60">Total Earnings</CardDescription>
                             <TrendingUp className="w-5 h-5 text-green-400" />
                           </div>
-                          <CardTitle className="text-2xl text-green-400">৳{totalEarnings.toFixed(2)}</CardTitle>
+                          <CardTitle className="text-2xl text-green-400"><CurrencyAmount value={totalEarnings} /></CardTitle>
                         </CardHeader>
                       </Card>
 
-                      <Card className="glass-card border-primary/20">
-                        <CardHeader className="pb-3">
+                      <Card className="glass-card">
+                        <CardHeader className="min-h-25 pb-4">
                           <div className="flex items-center justify-between">
                             <CardDescription className="text-foreground/60">Total Expense</CardDescription>
                             <TrendingDown className="w-5 h-5 text-red-400" />
                           </div>
-                          <CardTitle className="text-2xl text-red-400">৳{totalExpense.toFixed(2)}</CardTitle>
+                          <CardTitle className="text-2xl text-red-400"><CurrencyAmount value={totalExpense} /></CardTitle>
                         </CardHeader>
                       </Card>
                     </div>
@@ -179,9 +208,9 @@ export default function DashboardClient({ user, initialTransactions }) {
                     {!showForm && (
                       <Button
                         onClick={() => setShowForm(true)}
-                        className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold py-6 text-lg"
+                        className="h-12 w-full rounded-[10px] bg-primary text-base font-bold text-primary-foreground hover:bg-accent"
                       >
-                        + Add Transaction
+                        <Plus className="mr-2 h-5 w-5" /> Add Transaction
                       </Button>
                     )}
 
@@ -195,7 +224,7 @@ export default function DashboardClient({ user, initialTransactions }) {
                     )}
 
                     {/* Transactions List */}
-                    <TransactionsList transactions={transactions} onDelete={refreshTransactions} />
+                    <TransactionsList transactions={personalTransactions} onDelete={refreshTransactions} />
                   </div>
                 </div>
               )}
@@ -203,26 +232,35 @@ export default function DashboardClient({ user, initialTransactions }) {
               {/* Reports Tab */}
               {activeTab === "reports" && (
                 <div className="animate-fadeIn">
-                  <MonthlyReports transactions={transactions} />
+                  <MonthlyReports transactions={personalTransactions} />
                 </div>
               )}
 
               {/* Yearly Reports Tab */}
               {activeTab === "yearly" && (
                 <div className="animate-fadeIn">
-                  <YearlyReports transactions={transactions} />
+                  <YearlyReports transactions={personalTransactions} />
+                </div>
+              )}
+
+              {activeTab === "budgets" && (
+                <div className="animate-fadeIn">
+                  <BudgetsManager
+                    userId={user.id}
+                    budgets={budgets}
+                    transactions={transactions}
+                    onRefresh={refreshBudgets}
+                    onTransactionsRefresh={refreshTransactions}
+                  />
                 </div>
               )}
             </div>
-          </div>
         </div>
       </div>
 
       {/* Footer */}
-      <footer
-        className={`bg-background/95 backdrop-blur-sm border-t border-primary/20 p-4 md:p-6 mt-auto ${loggingOut ? "opacity-0" : "opacity-100"} transition-opacity duration-300`}
-      >
-        <div className="max-w-6xl mx-auto text-center text-sm text-muted-foreground">© 2026 XPENSE by habib</div>
+      <footer className={`floating-footer ${loggingOut ? "opacity-0" : "opacity-100"}`}>
+        © 2026 XPENSE by habib
       </footer>
     </div>
   )
